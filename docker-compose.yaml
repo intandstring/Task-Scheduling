@@ -10,6 +10,7 @@ services:
       MYSQL_DATABASE: taskdb
       MYSQL_USER: taskuser
       MYSQL_PASSWORD: taskpass
+      TZ: Asia/Taipei
     ports:
       - "3306:3306"
     volumes:

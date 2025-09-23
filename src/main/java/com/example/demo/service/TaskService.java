@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -18,6 +19,10 @@ public class TaskService {
     }
 
     public Task createTask(TaskRequest request) {
+        if (request.getExecuteAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("executeAt must be a future time");
+        }
+
         Task task = Task.builder()
                 .taskId(request.getTaskId())
                 .executeAt(request.getExecuteAt())
@@ -25,6 +30,7 @@ public class TaskService {
                 .payloadTarget(request.getPayload().getTarget())
                 .payloadMessage(request.getPayload().getMessage())
                 .status("pending")
+                .createdAt(LocalDateTime.now())
                 .build();
 
         return taskRepository.save(task);

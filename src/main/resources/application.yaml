@@ -1,6 +1,8 @@
 spring:
   application:
     name: demo
+  jackson:
+    time-zone: Asia/Taipei
   datasource:
     url: jdbc:mysql://localhost:3306/taskdb
     username: taskuser
@@ -20,4 +22,6 @@ server:
 
 # define redis properties here
 
-# define rocketmq properties here
+rocketmq:
+  namesrvAddr: localhost:9876
+  topic: task-schedule-topic

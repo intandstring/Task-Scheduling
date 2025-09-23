@@ -3,7 +3,7 @@ package com.example.demo.model;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -21,7 +21,7 @@ public class Task {
     private String taskId;
 
     @Column(name = "execute_at", nullable = false)
-    private Instant executeAt;
+    private LocalDateTime executeAt;
 
     @Column(name = "payload_type", nullable = false)
     private String payloadType;
@@ -35,7 +35,8 @@ public class Task {
     @Column(nullable = false)
     private String status = "pending";  // default
 
-    @Column(name = "created_at", updatable = false, insertable = false)
-    private Instant createdAt;
+    @Column(name = "created_at", nullable = false, updatable = false,
+            columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    private LocalDateTime createdAt;
 
 }

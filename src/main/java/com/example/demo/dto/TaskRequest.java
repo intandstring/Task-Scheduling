@@ -2,7 +2,7 @@ package com.example.demo.dto;
 
 import lombok.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -11,7 +11,7 @@ import java.time.Instant;
 @Builder
 public class TaskRequest {
     private String taskId;
-    private Instant executeAt;
+    private LocalDateTime executeAt;
     private Payload payload;
 
     @Getter
