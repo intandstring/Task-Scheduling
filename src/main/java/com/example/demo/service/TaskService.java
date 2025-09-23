@@ -41,7 +41,7 @@ public class TaskService {
             redisDelayQueueService.addTask(saved);
             System.out.println("Task " + saved.getTaskId() + " added to Redis delay queue");
         } catch (Exception e) {
-            System.err.println("⚠Failed to enqueue task into Redis: " + e.getMessage());
+            System.err.println("Failed to enqueue task into Redis: " + e.getMessage());
         }
 
         return saved;

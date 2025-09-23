@@ -13,7 +13,6 @@ import jakarta.annotation.PreDestroy;
 public class TaskProducer {
     private DefaultMQProducer producer;
 
-    // Hardcoded values for now
     private static final String NAMESRV_ADDR = "localhost:9876";
     private static final String TOPIC_NAME = "task-schedule-topic";
 
@@ -35,7 +34,6 @@ public class TaskProducer {
                 task.getPayloadMessage()
         );
 
-        // Use hardcoded topic
         Message msg = new Message(TOPIC_NAME, body.getBytes());
         SendResult result = producer.send(msg);
         System.out.println("RocketMQ send result: " + result);
