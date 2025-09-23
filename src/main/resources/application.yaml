@@ -8,7 +8,6 @@ spring:
     username: taskuser
     password: taskpass
     driver-class-name: com.mysql.cj.jdbc.Driver
-
   jpa:
     hibernate:
       ddl-auto: update
@@ -16,12 +15,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+  redis:
+    host: localhost
+    port: 6379
 server:
   port: 8080
-
-# define redis properties here
-
 rocketmq:
   namesrvAddr: localhost:9876
   topic: task-schedule-topic

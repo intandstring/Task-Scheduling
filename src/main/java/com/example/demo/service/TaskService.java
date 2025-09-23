@@ -13,9 +13,11 @@ import java.util.Optional;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private final RedisDelayQueueService redisDelayQueueService;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, RedisDelayQueueService redisDelayQueueService) {
         this.taskRepository = taskRepository;
+        this.redisDelayQueueService = redisDelayQueueService;
     }
 
     public Task createTask(TaskRequest request) {
@@ -33,7 +35,16 @@ public class TaskService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        return taskRepository.save(task);
+        Task saved = taskRepository.save(task);
+
+        try {
+            redisDelayQueueService.addTask(saved);
+            System.out.println("Task " + saved.getTaskId() + " added to Redis delay queue");
+        } catch (Exception e) {
+            System.err.println("⚠Failed to enqueue task into Redis: " + e.getMessage());
+        }
+
+        return saved;
     }
 
     public Optional<Task> getTaskByTaskId(String taskId) {
