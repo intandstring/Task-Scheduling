@@ -15,7 +15,6 @@ class RedisDelayWorkerTest {
     private RedisDelayQueueService redisDelayQueueService;
     private TaskProducer producer;
     private TaskRepository taskRepository;
-    private ObjectMapper objectMapper;
     private RedisDelayWorker worker;
 
     @BeforeEach
@@ -23,7 +22,7 @@ class RedisDelayWorkerTest {
         redisDelayQueueService = mock(RedisDelayQueueService.class);
         producer = mock(TaskProducer.class);
         taskRepository = mock(TaskRepository.class);
-        objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = new ObjectMapper();
         worker = new RedisDelayWorker(redisDelayQueueService, producer, taskRepository, objectMapper);
     }
 
