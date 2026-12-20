@@ -11,6 +11,27 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # DemoApplicationTests starts the full context against application.yml,
+    # so give it the MySQL and Redis it expects on localhost.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: taskdb
+          MYSQL_USER: taskuser
+          MYSQL_PASSWORD: taskpass
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7.2
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -18,6 +39,6 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      # Testcontainers starts MySQL and Redis through the runner's Docker daemon.
+      # TaskIntegrationTest also starts its own MySQL and Redis with Testcontainers.
       - name: Build and test
         run: mvn -B verify
