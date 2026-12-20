@@ -3,11 +3,12 @@ package com.example.demo.integration;
 import com.example.demo.model.Task;
 import com.example.demo.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.AfterAll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.MySQLContainer;
 import com.redis.testcontainers.RedisContainer;
@@ -31,17 +32,20 @@ class TaskIntegrationTest {
     private static final RedisContainer redis =
             new RedisContainer("redis:7.2"); // provided by com.redis:testcontainers-redis
 
-    @BeforeAll
-    static void startContainers() {
+    static {
         mysql.start();
         redis.start();
+    }
 
-        // Override Spring Boot datasource and Redis config
-        System.setProperty("spring.datasource.url", mysql.getJdbcUrl());
-        System.setProperty("spring.datasource.username", mysql.getUsername());
-        System.setProperty("spring.datasource.password", mysql.getPassword());
-        System.setProperty("spring.redis.host", redis.getHost());
-        System.setProperty("spring.redis.port", String.valueOf(redis.getFirstMappedPort()));
+    // Scoped to this test's context. System.setProperty leaked the container URLs into
+    // every later test class, which then failed once @AfterAll had stopped the containers.
+    @DynamicPropertySource
+    static void containerProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", mysql::getJdbcUrl);
+        registry.add("spring.datasource.username", mysql::getUsername);
+        registry.add("spring.datasource.password", mysql::getPassword);
+        registry.add("spring.redis.host", redis::getHost);
+        registry.add("spring.redis.port", () -> String.valueOf(redis.getFirstMappedPort()));
     }
 
     @AfterAll
